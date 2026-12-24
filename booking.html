@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book a Queue Slot | Zenvora</title>
+    <title>Book a Queue | Zenvora</title>
     <link rel="stylesheet" href="style.css">
 
     <style>
         .booking-page {
             max-width: 650px;
-            margin: 60px auto;
-            padding: 30px;
+            margin: 50px auto;
+            padding: 25px;
         }
 
         .booking-form {
@@ -30,11 +30,12 @@
         .booking-form select {
             width: 100%;
             padding: 14px;
+            border: 1px solid #34445a;
             border-radius: 8px;
-            border: 1px solid #39445a;
-            background: #111c2e;
+            background: #172438;
             color: white;
-            font-size: 16px;
+            font-size: 15px;
+            box-sizing: border-box;
         }
 
         .booking-form button {
@@ -42,7 +43,7 @@
             border: none;
             border-radius: 8px;
             background: #55d6be;
-            color: #10202b;
+            color: #071522;
             font-weight: bold;
             font-size: 16px;
             cursor: pointer;
@@ -51,16 +52,16 @@
         #confirmation {
             display: none;
             margin-top: 25px;
-            padding: 20px;
+            padding: 18px;
             border: 1px solid #55d6be;
-            border-radius: 10px;
-            line-height: 1.8;
+            border-radius: 8px;
+            color: #55d6be;
+            line-height: 1.7;
         }
 
         .back-link {
-            display: inline-block;
-            margin-top: 20px;
             color: #55d6be;
+            text-decoration: none;
         }
     </style>
 </head>
@@ -68,27 +69,21 @@
 <body>
 
     <main class="booking-page">
+
+        <a href="index.html" class="back-link">← Back to home</a>
+
         <h1>Book your queue slot</h1>
-        <p>Choose a service and a convenient appointment time.</p>
+
+        <p>
+            Choose your service and reserve a convenient time.
+        </p>
 
         <form class="booking-form" id="bookingForm">
 
             <div>
-                <label for="fullName">Full name</label>
-                <input type="text" id="fullName" required
-                       placeholder="Enter your full name">
-            </div>
-
-            <div>
-                <label for="email">Email address</label>
-                <input type="email" id="email" required
-                       placeholder="you@example.com">
-            </div>
-
-            <div>
-                <label for="service">Choose a service</label>
+                <label for="service">Service category</label>
                 <select id="service" required>
-                    <option value="">Select a service</option>
+                    <option value="">Select a category</option>
                     <option>Healthcare</option>
                     <option>Beauty & Wellness</option>
                     <option>Government Services</option>
@@ -97,13 +92,31 @@
             </div>
 
             <div>
-                <label for="appointmentDate">Appointment date</label>
-                <input type="date" id="appointmentDate" required>
+                <label for="business">Business or service centre</label>
+                <input type="text" id="business"
+                    placeholder="Enter business name" required>
             </div>
 
             <div>
-                <label for="appointmentTime">Preferred time</label>
-                <select id="appointmentTime" required>
+                <label for="customer">Full name</label>
+                <input type="text" id="customer"
+                    placeholder="Your full name" required>
+            </div>
+
+            <div>
+                <label for="email">Email address</label>
+                <input type="email" id="email"
+                    placeholder="you@example.com" required>
+            </div>
+
+            <div>
+                <label for="date">Booking date</label>
+                <input type="date" id="date" required>
+            </div>
+
+            <div>
+                <label for="time">Available time</label>
+                <select id="time" required>
                     <option value="">Choose a time</option>
                     <option>09:00</option>
                     <option>09:30</option>
@@ -120,42 +133,85 @@
                 </select>
             </div>
 
-            <button type="submit">Request booking</button>
+            <button type="submit">Reserve my queue slot</button>
+
         </form>
 
-        <section id="confirmation" aria-live="polite">
-            <h2>Booking request received!</h2>
-            <p id="confirmationDetails"></p>
-            <p>Your demo booking has been created in this browser session only. It has not yet been sent to a server or confirmed by a business.</p>
-        </section>
+        <div id="confirmation" aria-live="polite"></div>
 
-        <a class="back-link" href="index.html">← Back to home</a>
     </main>
 
     <script>
-        const dateInput = document.getElementById("appointmentDate");
+        const form = document.getElementById("bookingForm");
+        const dateInput = document.getElementById("date");
+        const confirmation = document.getElementById("confirmation");
+
+        // Prevent selecting a date in the past.
         const today = new Date();
-        const localToday = new Date(
+        const localDate = new Date(
             today.getTime() - today.getTimezoneOffset() * 60000
         ).toISOString().split("T")[0];
 
-        dateInput.min = localToday;
+        dateInput.min = localDate;
 
-        document.getElementById("bookingForm").addEventListener("submit", function(event) {
+        form.addEventListener("submit", function(event) {
             event.preventDefault();
 
-            const name = document.getElementById("fullName").value;
-            const service = document.getElementById("service").value;
-            const date = dateInput.value;
-            const time = document.getElementById("appointmentTime").value;
+            const booking = {
+                reference: "ZV-" + Date.now().toString(36).toUpperCase(),
+                service: document.getElementById("service").value,
+                business: document.getElementById("business").value.trim(),
+                customer: document.getElementById("customer").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                date: dateInput.value,
+                time: document.getElementById("time").value,
+                status: "CONFIRMED",
+                createdAt: new Date().toISOString()
+            };
 
-            document.getElementById("confirmationDetails").textContent =
-                "Name: " + name +
-                " | Service: " + service +
-                " | Date: " + date +
-                " | Time: " + time;
+            try {
+                const bookings = JSON.parse(
+                    localStorage.getItem("zenvoraBookings") || "[]"
+                );
 
-            document.getElementById("confirmation").style.display = "block";
+                bookings.push(booking);
+
+                localStorage.setItem(
+                    "zenvoraBookings",
+                    JSON.stringify(bookings)
+                );
+
+                confirmation.style.display = "block";
+                confirmation.innerHTML = "";
+
+                const heading = document.createElement("h2");
+                heading.textContent = "Booking saved!";
+
+                const reference = document.createElement("p");
+                reference.textContent =
+                    "Your reference: " + booking.reference;
+
+                const details = document.createElement("p");
+                details.textContent =
+                    booking.business + " | " +
+                    booking.date + " | " + booking.time;
+
+                const note = document.createElement("p");
+                note.textContent =
+                    "This is a demo booking saved in this browser. " +
+                    "No email has been sent.";
+
+                confirmation.append(
+                    heading, reference, details, note
+                );
+
+                form.reset();
+
+            } catch (error) {
+                confirmation.style.display = "block";
+                confirmation.textContent =
+                    "We could not save your booking. Please try again.";
+            }
         });
     </script>
 
