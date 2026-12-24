@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zenvora | Smart Queue Management</title>
+
+    <meta name="description"
+        content="Zenvora - A smarter way to book, manage and track service queues.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="#" class="logo">ZENVORA<span>.</span></a>
+
+        <nav>
+            <a href="#services">Services</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#login">Sign in</a>
+        </nav>
+
+        <a href="#booking" class="nav-button">Book a slot</a>
+    </header>
+
+    <main>
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <p class="eyebrow">
+                    SMARTER SERVICE. BETTER TIME.
+                </p>
+
+                <h1>
+                    Your time matters.
+                    <span>Your turn, simplified.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Skip unnecessary waiting.
+                    Discover services, reserve your spot
+                    and manage your appointments with Zenvora.
+                </p>
+
+                <a href="#booking" class="primary-button">
+                    Get started →
+                </a>
+
+            </div>
+
+            <div class="hero-card">
+                <p>YOUR NEXT VISIT</p>
+                <h2>Queue smarter.</h2>
+                <span>Book. Track. Arrive.</span>
+            </div>
+
+        </section>
+
+        <section id="services" class="services">
+
+            <p class="eyebrow">ONE PLATFORM, MANY SERVICES</p>
+
+            <h2>Where would you like to go?</h2>
+
+            <div class="service-grid">
+
+                <article class="service-card">
+                    <h3>Healthcare</h3>
+                    <p>Clinics and medical appointments.</p>
+                </article>
+
+                <article class="service-card">
+                    <h3>Beauty & Wellness</h3>
+                    <p>Salons, spas and personal care.</p>
+                </article>
+
+                <article class="service-card">
+                    <h3>Government</h3>
+                    <p>Public offices and service centres.</p>
+                </article>
+
+                <article class="service-card">
+                    <h3>Business Services</h3>
+                    <p>Banks and other service providers.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section id="how-it-works" class="how-it-works">
+            <h2>Three steps. Less waiting.</h2>
+            <p>Discover a service, reserve your slot
+                and keep track of your turn.</p>
+        </section>
+
+        <section id="booking" class="booking">
+            <h2>Ready to save time?</h2>
+            <p>Your smarter queue experience starts here.</p>
+            <button type="button" id="startBooking">
+                Book your slot
+            </button>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Zenvora. Your time. Your turn.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
