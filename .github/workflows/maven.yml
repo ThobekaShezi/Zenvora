@@ -1,11 +1,10 @@
-```yaml
 name: Zenvora Backend CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
@@ -23,4 +22,3 @@ jobs:
 
       - name: Build and run tests
         run: mvn -B -f backend/pom.xml clean verify
-```
