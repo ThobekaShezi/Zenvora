@@ -1,19 +1,17 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Book - Zenvora</title>
-<style>body{font-family:Arial;margin:0;padding:20px;background:#f6f7fb}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#111827;color:white;border:0}</style>
-</head><body>
-<a href="index.html">← Back</a>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Book - Zenvora</title>
+<style>body{font-family:Arial;margin:0;padding:20px;background:#f6f7fb}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#111827;color:#fff;border:0}</style></head>
+<body><a href="index.html">← Back</a> | <a href="my-bookings.html">My Bookings</a>
 <h1>Book a Service</h1>
-<form onsubmit="event.preventDefault();document.getElementById('msg').innerText='Booking received! Reference: ZV-'+Math.random().toString(36).substring(2,10).toUpperCase()">
-<input placeholder="Your name" required>
-<input type="email" placeholder="Email" required>
+<form id="f">
+<input id="name" placeholder="Your name" required>
+<input id="email" type="email" placeholder="Email" required>
 <select id="cat"><option>Healthcare</option><option>Beauty</option><option>Home Services</option><option>Automotive</option></select>
-<input placeholder="Business name" required>
-<input type="date" required>
-<input type="time" required>
-<button>Confirm Booking</button>
-</form>
-<p id="msg"></p>
-<script>const c=new URLSearchParams(location.search).get('category');if(c)document.getElementById('cat').value=c;</script>
-</body></html>
+<input id="biz" placeholder="Business name" required>
+<input id="date" type="date" required>
+<input id="time" type="time" required>
+<button>Confirm Booking</button></form><p id="msg"></p>
+<script>
+const c=new URLSearchParams(location.search).get('category');if(c)cat.value=c;
+f.onsubmit=e=>{e.preventDefault();let b={reference:'ZV-'+Math.random().toString(36).substring(2,10).toUpperCase(),name:name.value,email:email.value,category:cat.value,business:biz.value,date:date.value,time:time.value};let all=JSON.parse(localStorage.getItem('bookings')||'[]');all.push(b);localStorage.setItem('bookings',JSON.stringify(all));msg.innerHTML='✅ Booking saved! Reference: <b>'+b.reference+'</b><br><a href="my-bookings.html">View My Bookings</a>';};
+</script></body></html>
