@@ -2,6 +2,7 @@
 package com.zenvora.service;
 
 import com.zenvora.dto.BookingRequest;
+import com.zenvora.exception.BookingNotFoundException;
 import com.zenvora.model.Booking;
 import com.zenvora.model.BookingStatus;
 import org.springframework.stereotype.Service;
@@ -9,29 +10,21 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class BookingService {
 
-    private final Map<String, Booking> bookings =
+    private final ConcurrentHashMap<String, Booking> bookings =
             new ConcurrentHashMap<>();
-
-    private final AtomicLong idGenerator = new AtomicLong(1);
 
     public Booking createBooking(BookingRequest request) {
 
-        String reference = "ZV-" +
-                UUID.randomUUID()
-                        .toString()
-                        .substring(0, 8)
-                        .toUpperCase();
+        String reference = generateReference();
 
         Booking booking = new Booking(
-                idGenerator.getAndIncrement(),
+                null,
                 reference,
                 request.getCustomerName(),
                 request.getEmail(),
@@ -53,19 +46,21 @@ public class BookingService {
     }
 
     public Booking getBookingByReference(String reference) {
-        return bookings.get(reference);
-    }
-
-    public boolean cancelBooking(String reference) {
 
         Booking booking = bookings.get(reference);
 
         if (booking == null) {
-            return false;
+            throw new BookingNotFoundException(reference);
         }
 
-        booking.setStatus(BookingStatus.CANCELLED);
-        return true;
+        return booking;
+    }
+
+    private String generateReference() {
+        return "ZV-" + UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase();
     }
 }
 ```
