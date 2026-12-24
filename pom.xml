@@ -17,7 +17,7 @@
     <artifactId>zenvora-backend</artifactId>
     <version>1.0.0</version>
 
-    <name>Zenvora Backend</name>
+    <name>Zenvora</name>
     <description>Digital Queue Management Platform</description>
 
     <properties>
