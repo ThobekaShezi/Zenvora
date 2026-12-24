@@ -67,19 +67,13 @@
 </head>
 
 <body>
-
     <main class="booking-page">
-
         <a href="index.html" class="back-link">← Back to home</a>
 
         <h1>Book your queue slot</h1>
-
-        <p>
-            Choose your service and reserve a convenient time.
-        </p>
+        <p>Choose your service and reserve a convenient time.</p>
 
         <form class="booking-form" id="bookingForm">
-
             <div>
                 <label for="service">Service category</label>
                 <select id="service" required>
@@ -134,11 +128,9 @@
             </div>
 
             <button type="submit">Reserve my queue slot</button>
-
         </form>
 
         <div id="confirmation" aria-live="polite"></div>
-
     </main>
 
     <script>
@@ -146,7 +138,6 @@
         const dateInput = document.getElementById("date");
         const confirmation = document.getElementById("confirmation");
 
-        // Prevent selecting a date in the past.
         const today = new Date();
         const localDate = new Date(
             today.getTime() - today.getTimezoneOffset() * 60000
@@ -182,7 +173,7 @@
                 );
 
                 confirmation.style.display = "block";
-                confirmation.innerHTML = "";
+                confirmation.replaceChildren();
 
                 const heading = document.createElement("h2");
                 heading.textContent = "Booking saved!";
@@ -198,8 +189,8 @@
 
                 const note = document.createElement("p");
                 note.textContent =
-                    "This is a demo booking saved in this browser. " +
-                    "No email has been sent.";
+                    "Demo booking saved in this browser. " +
+                    "No email has been sent yet.";
 
                 confirmation.append(
                     heading, reference, details, note
@@ -214,7 +205,6 @@
             }
         });
     </script>
-
 </body>
 </html>
 ```
