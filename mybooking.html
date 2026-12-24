@@ -1,0 +1,367 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenvora | Manage My Booking</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .manage-page {
+            max-width: 650px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+
+        .manage-form {
+            display: grid;
+            gap: 16px;
+            margin-top: 25px;
+        }
+
+        .manage-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .manage-form input {
+            width: 100%;
+            padding: 14px;
+            box-sizing: border-box;
+            border: 1px solid #34445a;
+            border-radius: 8px;
+            background: #172438;
+            color: white;
+        }
+
+        .primary-button {
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #55d6be;
+            color: #071522;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .booking-result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px solid #34445a;
+            border-radius: 12px;
+            background: #172438;
+        }
+
+        .booking-result p {
+            line-height: 1.7;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-buttons button {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .reschedule-button {
+            background: #55d6be;
+            color: #071522;
+        }
+
+        .cancel-button {
+            background: #a83d4b;
+            color: white;
+        }
+
+        #message {
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            color: #55d6be;
+            text-decoration: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="manage-page">
+
+    <a href="index.html" class="back-link">← Back to home</a>
+
+    <h1>Manage your booking</h1>
+
+    <p>Enter your booking reference and email address.</p>
+
+    <form class="manage-form" id="lookupForm">
+
+        <div>
+            <label for="reference">Booking reference</label>
+            <input
+                type="text"
+                id="reference"
+                placeholder="Example: ZV-ABC123"
+                required
+            >
+        </div>
+
+        <div>
+            <label for="email">Email address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="you@example.com"
+                required
+            >
+        </div>
+
+        <button class="primary-button" type="submit">
+            Find my booking
+        </button>
+
+    </form>
+
+    <p id="message" aria-live="polite"></p>
+
+    <section class="booking-result" id="bookingResult">
+
+        <h2>Booking details</h2>
+
+        <div id="bookingDetails"></div>
+
+        <div class="action-buttons" id="actionButtons">
+
+            <button
+                type="button"
+                class="reschedule-button"
+                id="rescheduleButton"
+            >
+                Reschedule
+            </button>
+
+            <button
+                type="button"
+                class="cancel-button"
+                id="cancelButton"
+            >
+                Cancel booking
+            </button>
+
+        </div>
+
+        <form id="rescheduleForm" class="manage-form hidden">
+
+            <div>
+                <label for="newDate">New date</label>
+                <input type="date" id="newDate" required>
+            </div>
+
+            <div>
+                <label for="newTime">New time</label>
+                <select id="newTime" required>
+                    <option value="">Choose a new time</option>
+                    <option>09:00</option>
+                    <option>09:30</option>
+                    <option>10:00</option>
+                    <option>10:30</option>
+                    <option>11:00</option>
+                    <option>11:30</option>
+                    <option>12:00</option>
+                    <option>13:00</option>
+                    <option>13:30</option>
+                    <option>14:00</option>
+                    <option>14:30</option>
+                    <option>15:00</option>
+                </select>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Save new appointment
+            </button>
+
+        </form>
+
+    </section>
+
+    <p class="demo-note">
+        Demo mode: booking information is stored in this browser only.
+        A secure online account and shared database will be added later.
+    </p>
+
+</main>
+
+<script>
+    const lookupForm = document.getElementById("lookupForm");
+    const result = document.getElementById("bookingResult");
+    const details = document.getElementById("bookingDetails");
+    const message = document.getElementById("message");
+    const rescheduleForm = document.getElementById("rescheduleForm");
+
+    let currentReference = null;
+
+    function getBookings() {
+        try {
+            const data = JSON.parse(
+                localStorage.getItem("zenvoraBookings") || "[]"
+            );
+
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveBookings(bookings) {
+        localStorage.setItem(
+            "zenvoraBookings",
+            JSON.stringify(bookings)
+        );
+    }
+
+    function showBooking(booking) {
+        result.style.display = "block";
+        details.replaceChildren();
+
+        const fields = [
+            ["Reference", booking.reference],
+            ["Customer", booking.customer],
+            ["Service", booking.service],
+            ["Business", booking.business],
+            ["Date", booking.date],
+            ["Time", booking.time],
+            ["Status", booking.status]
+        ];
+
+        fields.forEach(([label, value]) => {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = label + ": " + value;
+            details.appendChild(paragraph);
+        });
+
+        const active = booking.status === "CONFIRMED";
+
+        document.getElementById("actionButtons").style.display =
+            active ? "flex" : "none";
+
+        rescheduleForm.classList.add("hidden");
+    }
+
+    lookupForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const reference = document.getElementById("reference")
+            .value.trim().toUpperCase();
+
+        const email = document.getElementById("email")
+            .value.trim().toLowerCase();
+
+        const booking = getBookings().find(item =>
+            item.reference.toUpperCase() === reference &&
+            item.email.toLowerCase() === email
+        );
+
+        if (!booking) {
+            result.style.display = "none";
+            message.textContent =
+                "No matching booking found. Check your reference and email.";
+            currentReference = null;
+            return;
+        }
+
+        currentReference = booking.reference;
+        message.textContent = "Booking found!";
+        showBooking(booking);
+    });
+
+    document.getElementById("cancelButton")
+        .addEventListener("click", function() {
+
+            if (!confirm("Are you sure you want to cancel this booking?")) {
+                return;
+            }
+
+            const bookings = getBookings().map(item => {
+                if (item.reference === currentReference) {
+                    return { ...item, status: "CANCELLED" };
+                }
+
+                return item;
+            });
+
+            saveBookings(bookings);
+
+            const updated = bookings.find(
+                item => item.reference === currentReference
+            );
+
+            message.textContent = "Your booking has been cancelled.";
+            showBooking(updated);
+        });
+
+    document.getElementById("rescheduleButton")
+        .addEventListener("click", function() {
+
+            const bookings = getBookings();
+
+            const booking = bookings.find(
+                item => item.reference === currentReference
+            );
+
+            document.getElementById("newDate").min =
+                new Date().toISOString().split("T")[0];
+
+            document.getElementById("newDate").value = booking.date;
+            document.getElementById("newTime").value = booking.time;
+
+            rescheduleForm.classList.remove("hidden");
+        });
+
+    rescheduleForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const newDate = document.getElementById("newDate").value;
+        const newTime = document.getElementById("newTime").value;
+
+        const bookings = getBookings().map(item => {
+            if (item.reference === currentReference) {
+                return {
+                    ...item,
+                    date: newDate,
+                    time: newTime
+                };
+            }
+
+            return item;
+        });
+
+        saveBookings(bookings);
+
+        const updated = bookings.find(
+            item => item.reference === currentReference
+        );
+
+        message.textContent = "Your booking has been rescheduled!";
+        showBooking(updated);
+    });
+</script>
+
+</body>
+</html>
+```
