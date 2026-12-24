@@ -1,7 +1,8 @@
-```java
+l```java
 package com.zenvora.service;
 
 import com.zenvora.dto.BookingRequest;
+import com.zenvora.dto.RescheduleRequest;
 import com.zenvora.exception.BookingNotFoundException;
 import com.zenvora.model.Booking;
 import com.zenvora.model.BookingStatus;
@@ -52,6 +53,24 @@ public class BookingService {
         if (booking == null) {
             throw new BookingNotFoundException(reference);
         }
+
+        return booking;
+    }
+
+    public Booking rescheduleBooking(
+            String reference,
+            RescheduleRequest request) {
+
+        Booking booking = getBookingByReference(reference);
+
+        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new IllegalStateException(
+                    "Only confirmed bookings can be rescheduled."
+            );
+        }
+
+        booking.setBookingDate(request.getBookingDate());
+        booking.setBookingTime(request.getBookingTime());
 
         return booking;
     }
