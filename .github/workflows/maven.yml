@@ -2,12 +2,16 @@ name: Zenvora Backend CI
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+
   pull_request:
-    branches: ["main"]
+    branches:
+      - main
 
 jobs:
   build:
+    name: Build and Test Zenvora
     runs-on: ubuntu-latest
 
     steps:
@@ -19,6 +23,7 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: maven
 
-      - name: Build and run tests
-        run: mvn -B -f backend/pom.xml clean verify
+      - name: Build and run automated tests
+        run: mvn -B clean verify
