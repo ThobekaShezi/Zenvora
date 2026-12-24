@@ -1,0 +1,339 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenvora | Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin-page {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header a {
+            color: #55d6be;
+            text-decoration: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #172438;
+            border: 1px solid #34445a;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #aab8ca;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #55d6be;
+            margin: 8px 0 0;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding: 12px;
+            background: #172438;
+            color: white;
+            border: 1px solid #34445a;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: #172438;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #34445a;
+        }
+
+        th {
+            color: #55d6be;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .confirmed {
+            color: #55d6be;
+        }
+
+        .cancelled {
+            color: #ff7777;
+        }
+
+        .cancel-button {
+            background: #a83d4b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .empty-message {
+            padding: 25px;
+            text-align: center;
+            color: #aab8ca;
+        }
+
+        .demo-note {
+            color: #aab8ca;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="admin-page">
+
+    <header class="admin-header">
+        <div>
+            <p class="eyebrow">ZENVORA MANAGEMENT</p>
+            <h1>Admin Dashboard</h1>
+            <p>Monitor and manage queue bookings.</p>
+        </div>
+
+        <a href="index.html">← Back to homepage</a>
+    </header>
+
+    <section class="stats">
+
+        <article class="stat-card">
+            <h3>Total bookings</h3>
+            <p id="totalBookings">0</p>
+        </article>
+
+        <article class="stat-card">
+            <h3>Confirmed</h3>
+            <p id="confirmedBookings">0</p>
+        </article>
+
+        <article class="stat-card">
+            <h3>Cancelled</h3>
+            <p id="cancelledBookings">0</p>
+        </article>
+
+    </section>
+
+    <h2>Manage bookings</h2>
+
+    <div class="toolbar">
+        <input
+            type="search"
+            id="search"
+            placeholder="Search customer or reference..."
+        >
+
+        <select id="statusFilter">
+            <option value="ALL">All statuses</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="CANCELLED">Cancelled</option>
+        </select>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="bookingTable"></tbody>
+        </table>
+
+        <div id="emptyMessage" class="empty-message">
+            No bookings found.
+        </div>
+    </div>
+
+    <p class="demo-note">
+        Prototype dashboard: bookings are stored in this browser only.
+        This is not yet a secure, shared administrator system.
+    </p>
+
+</main>
+
+<script>
+    const table = document.getElementById("bookingTable");
+    const search = document.getElementById("search");
+    const statusFilter = document.getElementById("statusFilter");
+
+    function getBookings() {
+        try {
+            const bookings = JSON.parse(
+                localStorage.getItem("zenvoraBookings") || "[]"
+            );
+
+            return Array.isArray(bookings) ? bookings : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveBookings(bookings) {
+        localStorage.setItem(
+            "zenvoraBookings",
+            JSON.stringify(bookings)
+        );
+    }
+
+    function updateDashboard() {
+        const bookings = getBookings();
+
+        document.getElementById("totalBookings").textContent =
+            bookings.length;
+
+        document.getElementById("confirmedBookings").textContent =
+            bookings.filter(b => b.status === "CONFIRMED").length;
+
+        document.getElementById("cancelledBookings").textContent =
+            bookings.filter(b => b.status === "CANCELLED").length;
+
+        renderBookings();
+    }
+
+    function renderBookings() {
+        const bookings = getBookings();
+        const searchValue = search.value.toLowerCase().trim();
+        const selectedStatus = statusFilter.value;
+
+        const filtered = bookings.filter(booking => {
+            const matchesSearch =
+                booking.customer.toLowerCase().includes(searchValue) ||
+                booking.reference.toLowerCase().includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                booking.status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        table.replaceChildren();
+
+        document.getElementById("emptyMessage").style.display =
+            filtered.length ? "none" : "block";
+
+        filtered.forEach(booking => {
+            const row = document.createElement("tr");
+
+            const values = [
+                booking.reference,
+                booking.customer,
+                booking.service,
+                booking.date,
+                booking.time,
+                booking.status
+            ];
+
+            values.forEach((value, index) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+
+                if (index === 5) {
+                    cell.className =
+                        "status " +
+                        (booking.status === "CANCELLED"
+                            ? "cancelled"
+                            : "confirmed");
+                }
+
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            if (booking.status === "CONFIRMED") {
+                const cancelButton = document.createElement("button");
+
+                cancelButton.textContent = "Cancel";
+                cancelButton.className = "cancel-button";
+
+                cancelButton.addEventListener("click", function() {
+                    const updated = getBookings().map(item => {
+                        if (item.reference === booking.reference) {
+                            return {
+                                ...item,
+                                status: "CANCELLED"
+                            };
+                        }
+
+                        return item;
+                    });
+
+                    saveBookings(updated);
+                    updateDashboard();
+                });
+
+                actionCell.appendChild(cancelButton);
+            } else {
+                actionCell.textContent = "—";
+            }
+
+            row.appendChild(actionCell);
+            table.appendChild(row);
+        });
+    }
+
+    search.addEventListener("input", renderBookings);
+    statusFilter.addEventListener("change", renderBookings);
+
+    updateDashboard();
+</script>
+
+</body>
+</html>
+```
