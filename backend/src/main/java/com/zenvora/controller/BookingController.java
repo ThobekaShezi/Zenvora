@@ -2,6 +2,7 @@
 package com.zenvora.controller;
 
 import com.zenvora.dto.BookingRequest;
+import com.zenvora.dto.RescheduleRequest;
 import com.zenvora.model.Booking;
 import com.zenvora.service.BookingService;
 import jakarta.validation.Valid;
@@ -39,6 +40,14 @@ public class BookingController {
             @PathVariable String reference) {
 
         return bookingService.getBookingByReference(reference);
+    }
+
+    @PutMapping("/{reference}/reschedule")
+    public Booking rescheduleBooking(
+            @PathVariable String reference,
+            @Valid @RequestBody RescheduleRequest request) {
+
+        return bookingService.rescheduleBooking(reference, request);
     }
 }
 ```
