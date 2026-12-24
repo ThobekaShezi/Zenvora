@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Bookings - Zenvora</title>
+<style>body{font-family:Arial;margin:0;padding:20px;background:#f6f7fb}.card{background:#fff;padding:18px;margin:12px 0;border-radius:14px}button{background:#dc2626;color:#fff;border:0;padding:10px 16px;border-radius:20px}</style></head>
+<body><a href="index.html">← Home</a><h1>My Bookings</h1><div id="list"></div>
+<script>
+let all=JSON.parse(localStorage.getItem('bookings')||'[]');
+list.innerHTML=all.length?all.map((b,i)=>`<div class="card"><b>${b.reference}</b><br>${b.category} - ${b.business}<br>${b.date} at ${b.time}<br>${b.name}<br><br><button onclick="del(${i})">Cancel Booking</button></div>`).join(''):'No bookings yet. <a href="booking.html">Book now</a>';
+function del(i){all.splice(i,1);localStorage.setItem('bookings',JSON.stringify(all));location.reload();}
+</script></body></html>
